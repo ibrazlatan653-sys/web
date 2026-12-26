@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D World – عالم المنتجات ثلاثية الأبعاد</title>
+<meta name="description" content="متجر المنتجات ثلاثية الأبعاد: مجسمات رقمية وقطع مطبوعة مع معاينة تفاعلية.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a18;--bg2:#0d1230;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--txt:#eef1ff;--mut:#a3abd0;--v:#8b5cf6;--b:#2f6bff;--c:#38d6ff;--ok:#34d399;--bad:#fb7185;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--txt);line-height:1.7;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+#bg{position:fixed;inset:0;z-index:-2;width:100%;height:100%}
+.blob{position:fixed;z-index:-1;width:460px;height:460px;border-radius:50%;filter:blur(120px);opacity:.25;animation:drift 16s ease-in-out infinite alternate;pointer-events:none}
+.blob.a{background:var(--v);top:-120px;right:-100px}.blob.b{background:var(--b);bottom:-160px;left:-120px;animation-delay:-8s}
+@keyframes drift{to{transform:translate(60px,80px) scale(1.2)}}
+.wrap{width:min(1180px,92%);margin-inline:auto}
+header{position:sticky;top:0;z-index:20;background:rgba(7,10,24,.72);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem}
+.cube{width:26px;height:26px;transform-style:preserve-3d;animation:spin 7s linear infinite;position:relative;margin:4px}
+.cube i{position:absolute;inset:0;border:1.5px solid var(--c);background:rgba(139,92,246,.35)}
+.cube i:nth-child(1){transform:translateZ(13px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(13px)}.cube i:nth-child(3){transform:rotateY(90deg) translateZ(13px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(13px)}.cube i:nth-child(5){transform:rotateX(90deg) translateZ(13px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(13px)}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(360deg)}}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav a{padding:6px 12px;border-radius:10px;color:var(--mut);transition:.25s}
+nav a:hover,nav a.on{color:#fff;background:var(--card)}
+.search{min-width:180px;flex:0 1 240px}
+.icons{display:flex;gap:8px}
+.icon{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+.badge{position:absolute;top:-7px;left:-7px;background:var(--v);border-radius:20px;font-size:.72rem;min-width:20px;text-align:center}
+.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.25)}}
+header .menu{display:none}
+input,select,textarea{width:100%;font:inherit;color:var(--txt);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 14px;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--c);box-shadow:0 0 0 3px rgba(56,214,255,.18)}
+select option{background:var(--bg2)}
+input[type=checkbox],input[type=radio]{width:auto}
+label{display:block;font-size:.9rem;color:var(--mut)}
+.btn{display:inline-block;font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:9px 20px;color:#fff;background:linear-gradient(120deg,var(--v),var(--b),var(--v));background-size:200%;transition:.35s}
+.btn:hover{background-position:100%;transform:translateY(-2px);box-shadow:0 10px 26px rgba(99,102,241,.45)}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.btn.sm{padding:5px 12px;font-size:.88rem}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+main{animation:enter .5s ease}
+.stage,.hero>div{min-width:0}.hero{overflow:hidden}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:24px;min-height:74vh}
+h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.3;font-weight:900}
+h2{font-size:1.8rem;margin:48px 0 18px}
+.grad{background:linear-gradient(90deg,var(--c),var(--v),var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-200%}}
+.mut{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.stage{position:relative;aspect-ratio:1;max-height:520px;width:100%}
+.stage canvas,.viewer canvas{width:100%;height:100%;cursor:grab;touch-action:none}
+.ring{position:absolute;inset:8%;border:1px solid rgba(56,214,255,.3);border-radius:50%;transform:rotateX(72deg);animation:ring 9s linear infinite;pointer-events:none}
+.ring.two{inset:0;border-color:rgba(139,92,246,.3);animation-duration:14s;animation-direction:reverse}
+@keyframes ring{to{transform:rotateX(72deg) rotateZ(360deg)}}
+.ring:after{content:'';position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 16px var(--c)}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);padding:20px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{display:flex;flex-direction:column;gap:6px;padding:14px;transition:transform .2s,border-color .3s,box-shadow .3s;position:relative}
+.card:hover{border-color:var(--v);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.thumb{display:block;aspect-ratio:4/3;border-radius:14px;background:radial-gradient(circle at 50% 40%,#232c66,#0b0f27);overflow:hidden}
+.thumb canvas,.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.tag{direction:ltr;position:absolute;top:22px;right:22px;background:var(--bad);border-radius:8px;padding:0 9px;font-size:.8rem;font-weight:700}
+.fav{position:absolute;top:22px;left:22px;background:rgba(0,0,0,.45);border:0;color:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:1.05rem}
+.fav.on{color:var(--bad)}
+.price{font-weight:800;color:var(--c);font-size:1.15rem}
+.old{text-decoration:line-through;color:var(--mut);font-size:.85rem;margin-inline-start:6px}
+.stars{color:#fbbf24;font-size:.9rem}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:30px;padding:4px 14px;cursor:pointer;font:inherit}
+.chip.on{background:var(--v);border-color:var(--v)}
+.cats a{text-align:center;transition:.3s}.cats a:hover{transform:translateY(-6px);border-color:var(--c)}
+.cats .em{font-size:2.4rem;display:inline-block;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px) rotate(5deg)}}
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.stats b{display:block;font-size:2rem;color:var(--c)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:start;margin-top:26px}
+.viewer{aspect-ratio:1;border-radius:var(--r);background:radial-gradient(circle,#1f2760,#090d22);overflow:hidden;border:1px solid var(--line)}
+.viewer img{width:100%;height:100%;object-fit:contain}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+.scroll{overflow-x:auto}
+form{display:grid;gap:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.err{color:var(--bad);font-size:.9rem;min-height:1em}
+.note{border:1px dashed var(--c);border-radius:12px;padding:8px 14px;color:var(--mut);font-size:.9rem}
+.steps{display:flex;gap:6px;margin-top:6px}.steps span{flex:1;text-align:center;font-size:.8rem;border-top:4px solid var(--line);color:var(--mut)}
+.steps span.on{border-color:var(--ok);color:var(--txt)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:180px}
+.chart div{flex:1;text-align:center;font-size:.75rem;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.chart i{display:block;background:linear-gradient(var(--c),var(--v));border-radius:8px 8px 0 0;animation:grow .9s ease;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(0)}}
+footer{margin-top:70px;border-top:1px solid var(--line);padding:26px 0;color:var(--mut)}
+#toast{position:fixed;bottom:22px;left:22px;z-index:50;display:grid;gap:8px}
+#toast div{background:var(--bg2);border:1px solid var(--c);border-radius:12px;padding:10px 18px;animation:enter .35s}
+.fly{position:fixed;z-index:60;width:80px;height:60px;pointer-events:none;transition:transform .8s cubic-bezier(.5,-.3,.6,1),opacity .8s}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.hero,.two{grid-template-columns:1fr}header .menu{display:block}nav{display:none;order:5;flex-basis:100%;flex-direction:column}nav.open{display:flex}.search{order:4;flex-basis:100%}.icons{margin-inline-start:auto}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas><div class="blob a"></div><div class="blob b"></div>
+<header><div class="wrap bar">
+<a class="logo" href="#/"><span class="cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>3D <span class="grad">World</span></span></a>
+<button class="icon menu btn ghost sm" id="burger" aria-label="القائمة">☰</button>
+<nav aria-label="التنقل الرئيسي"><a href="#/" data-p="home">الرئيسية</a><a href="#/products" data-p="products">المنتجات</a><a href="#/categories" data-p="categories">التصنيفات</a><a href="#/offers" data-p="offers">العروض</a><a href="#/about" data-p="about">من نحن</a><a href="#/contact" data-p="contact">تواصل معنا</a></nav>
+<form class="search" id="searchform" role="search"><input name="q" type="search" placeholder="🔍 ابحث عن منتج…" aria-label="بحث"></form>
+<div class="icons"><a class="icon" href="#/account" aria-label="حسابي">👤</a><a class="icon" id="cartlink" href="#/cart" aria-label="سلة التسوق">🛒<span class="badge" id="count">0</span></a></div>
+</div></header>
+<main class="wrap"></main>
+<footer><div class="wrap row between"><span>© 2026 3D World – نسخة تجريبية: المنتجات والأسعار والتقييمات للعرض فقط.</span><a href="#/admin">لوحة التحكم</a></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ---------- tiny dependency-free 3D engine (canvas 2D) ---------- */
+const TAU = Math.PI * 2;
+const M = {
+  merge(...ms) { const v = [], f = []; ms.forEach(m => { const o = v.length; v.push(...m.v); m.f.forEach(x => f.push(x.map(i => i + o))); }); return { v, f }; },
+  move(m, x = 0, y = 0, z = 0) { return { v: m.v.map(p => [p[0] + x, p[1] + y, p[2] + z]), f: m.f }; },
+  box(w, h, d) {
+    const v = []; for (const z of [-d, d]) for (const y of [-h, h]) for (const x of [-w, w]) v.push([x / 2, y / 2, z / 2]);
+    return { v, f: [[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]] };
+  },
+  lathe(profile, n = 28) {
+    const v = [], f = [];
+    for (let i = 0; i < n; i++) { const a = i / n * TAU; profile.forEach(([r, y]) => v.push([r * Math.cos(a), y, r * Math.sin(a)])); }
+    const k = profile.length;
+    for (let i = 0; i < n; i++) for (let j = 0; j < k - 1; j++) { const a = i * k + j, b = (i + 1) % n * k + j; f.push([a, b, b + 1, a + 1]); }
+    return { v, f };
+  },
+  sphere(r, n = 20) { const p = []; for (let i = 0; i <= 12; i++) { const a = -Math.PI / 2 + i / 12 * Math.PI; p.push([r * Math.cos(a), r * Math.sin(a)]); } return M.lathe(p, n); },
+  knot(p = 2, q = 3, n = 120, s = 10, t = .22) {
+    const v = [], f = [];
+    const at = u => { const r = 1 + .45 * Math.cos(q * u); return [r * Math.cos(p * u), .45 * Math.sin(q * u), r * Math.sin(p * u)]; };
+    const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+    const cr = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const nm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+    for (let i = 0; i < n; i++) {
+      const u = i / n * TAU, c = at(u), d = at(u + .01), T = sub(d, c), B = nm(cr(T, add(c, d))), N = nm(cr(B, T));
+      for (let j = 0; j < s; j++) { const a = j / s * TAU; v.push([0,1,2].map(k => c[k] + t * (Math.cos(a) * N[k] + Math.sin(a) * B[k]))); }
+    }
+    for (let i = 0; i < n; i++) for (let j = 0; j < s; j++) { const a = i*s+j, b = (i+1)%n*s+j, c = (i+1)%n*s+(j+1)%s, d = i*s+(j+1)%s; f.push([a,b,c,d]); }
+    return { v, f };
+  }
+};
+const B = (w, h, d, x, y, z) => M.move(M.box(w, h, d), x, y, z);
+const MODELS = {
+  knot: () => M.knot(),
+  crystal: () => M.merge(M.lathe([[0,-1.3],[.7,-.3],[.55,.6],[0,1.3]], 6), M.move(M.lathe([[0,-.7],[.3,0],[0,.6]], 5), .85, -.5), M.move(M.lathe([[0,-.6],[.25,0],[0,.5]], 5), -.8, -.6, .3)),
+  vase: () => M.lathe([[0,-1.2],[.5,-1.2],[.85,-.6],[.7,.1],[.32,.6],[.36,1],[.52,1.2]]),
+  robot: () => M.merge(B(1,.9,.6,0,0,0), B(.7,.55,.55,0,.8,0), B(.14,.14,.1,-.17,.85,.3), B(.14,.14,.1,.17,.85,.3), B(.25,.8,.3,-.7,0,0), B(.25,.8,.3,.7,0,0), B(.3,.7,.35,-.27,-.82,0), B(.3,.7,.35,.27,-.82,0), B(.06,.3,.06,0,1.23,0), M.move(M.sphere(.1,8),0,1.42,0)),
+  astronaut: () => M.merge(M.move(M.sphere(.62),0,.65,0), M.move(M.lathe([[0,-.55],[.45,-.5],[.52,.1],[.3,.35],[0,.35]]),0,-.1,0), B(.7,.75,.3,0,-.05,-.55), B(.24,.7,.28,-.65,-.15,0), B(.24,.7,.28,.65,-.15,0), B(.3,.6,.34,-.22,-.9,0), B(.3,.6,.34,.22,-.9,0)),
+  chair: () => M.merge(B(1.3,.18,1.2,0,0,0), B(1.3,1.3,.16,0,.72,-.52), ...[[-1,-1],[-1,1],[1,-1],[1,1]].map(([x,z]) => B(.14,1,.14,x*.53,-.57,z*.48))),
+  lamp: () => M.merge(M.lathe([[0,-1.2],[.65,-1.2],[.6,-1.05],[0,-1.05]]), M.lathe([[.06,-1.05],[.06,.4]],10), M.lathe([[.9,.25],[.42,1.15],[0,1.15]])),
+  house: () => M.merge(B(1.6,1,1.3,0,-.45,0), { v: [[-.95,.05,.8],[.95,.05,.8],[0,.9,.8],[-.95,.05,-.8],[.95,.05,-.8],[0,.9,-.8]], f: [[0,1,2],[3,5,4],[0,2,5,3],[1,4,5,2],[0,3,4,1]] }, B(.35,.6,.05,0,-.65,.68), B(.22,.55,.22,.5,.55,-.3)),
+  sword: () => M.merge(M.move(M.lathe([[0,-.5],[.22,-.4],[.2,.9],[0,1.5]],4),0,.05,0), B(1,.14,.24,0,-.45,0), B(.16,.6,.16,0,-.82,0), M.move(M.sphere(.15,10),0,-1.2,0)),
+  chest: () => M.merge(B(1.7,.8,1.1,0,-.4,0), M.move(M.lathe([[0,-.85],[.55,-.85],[.55,.85],[0,.85]],16),0,0,0), B(.28,.34,.14,0,-.05,.6)),
+  ring: () => { const p = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU; p.push([1 + .2 * Math.cos(a), .2 * Math.sin(a)]); } return M.lathe(p, 40); },
+  planet: () => { const r = M.lathe([[1.15,0],[1.55,.02],[1.55,-.02],[1.15,0]],40); r.v = r.v.map(([x,y,z]) => [x, y + x * .3, z]); return M.merge(M.sphere(.8,24), r); }
+};
+// Models chest lid lies on its side axis
+{ const base = MODELS.chest; MODELS.chest = () => { const m = base(); m.v = m.v.map((p, i) => i >= 8 && i < 8 + 64 ? [p[1], p[0] * .9, p[2]] : p); return m; }; }
+
+function parseOBJ(text) {
+  const v = [], f = [];
+  for (const line of text.split('\n')) {
+    const a = line.trim().split(/\s+/);
+    if (a[0] === 'v') v.push([+a[1], +a[2], +a[3]]);
+    if (a[0] === 'f') { const x = a.slice(1).map(s => { const i = parseInt(s); return i < 0 ? v.length + i : i - 1; }); if (x.length > 2) f.push(x); }
+  }
+  if (!v.length || !f.length || f.length > 8000 || v.some(p => p.some(n => !isFinite(n))) || f.some(x => x.some(i => !v[i]))) return null;
+  const mid = [0,1,2].map(k => { let lo = Infinity, hi = -Infinity; v.forEach(p => { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]); }); return [(lo + hi) / 2, hi - lo]; });
+  const s = 2.4 / (Math.max(...mid.map(m => m[1])) || 1);
+  return { v: v.map(p => p.map((n, k) => (n - mid[k][0]) * s)), f };
+}
+const toOBJ = m => m.v.map(p => 'v ' + p.map(n => n.toFixed(4)).join(' ')).join('\n') + '\n' + m.f.map(x => 'f ' + x.map(i => i + 1).join(' ')).join('\n') + '\n';
+function toSTL(m) {
+  let s = 'solid model\n';
+  m.f.forEach(x => { for (let i = 1; i < x.length - 1; i++) {
+    const [a, b, c] = [x[0], x[i], x[i + 1]].map(k => m.v[k]), u = b.map((n, k) => n - a[k]), w = c.map((n, k) => n - a[k]);
+    const n = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]], l = Math.hypot(...n);
+    if (l < 1e-9) continue;
+    s += `facet normal ${n.map(q => (q / l).toFixed(4)).join(' ')}\n outer loop\n${[a,b,c].map(p => '  vertex ' + p.map(q => q.toFixed(4)).join(' ')).join('\n')}\n endloop\nendfacet\n`;
+  } });
+  return s + 'endsolid model\n';
+}
+
+function draw(canvas, mesh, o) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+  const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const cy = Math.cos(o.ry), sy = Math.sin(o.ry), cx = Math.cos(o.rx), sx = Math.sin(o.rx), S = Math.min(w, h) * .3 * o.zoom;
+  const pts = mesh.v.map(([x, y, z]) => {
+    const X = x * cy + z * sy, Z = -x * sy + z * cy, Y = y * cx - Z * sx, Zz = y * sx + Z * cx, k = 6 / (6 - Zz);
+    return [w / 2 + X * S * k, h / 2 - Y * S * k, X, Y, Zz];
+  });
+  const faces = mesh.f.map(f => ({ f, z: f.reduce((s, i) => s + pts[i][4], 0) / f.length })).sort((a, b) => a.z - b.z);
+  g.lineJoin = 'round';
+  for (const { f } of faces) {
+    // Newell normal stays valid for faces with collapsed vertices (lathe poles)
+    let nx = 0, ny = 0, nz = 0;
+    for (let i = 0; i < f.length; i++) { const a = pts[f[i]], b = pts[f[(i + 1) % f.length]]; nx += (a[3]-b[3])*(a[4]+b[4]); ny += (a[4]-b[4])*(a[2]+b[2]); nz += (a[2]-b[2])*(a[3]+b[3]); }
+    const l = Math.hypot(nx, ny, nz); if (l < 1e-9) continue;
+    if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const d = Math.max(0, (nx * -.4 + ny * .6 + nz * .7) / l), light = 18 + d * 52 + Math.pow(d, 12) * 22;
+    g.beginPath(); f.forEach((i, j) => j ? g.lineTo(pts[i][0], pts[i][1]) : g.moveTo(pts[i][0], pts[i][1])); g.closePath();
+    if (o.wire) { g.strokeStyle = `hsl(${o.hue} 90% 68% / .65)`; g.lineWidth = .8; g.stroke(); }
+    else { g.fillStyle = g.strokeStyle = `hsl(${o.hue + (nx / l) * 28} 82% ${light}%)`; g.lineWidth = .8; g.fill(); g.stroke(); }
+  }
+}
+
+/* ---------- data ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => Math.round(n).toLocaleString('en-US') + ' ج.م';
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const P = (id, name, model, cat, price, disc, rating, sold, hue, type, desc) => ({ id, name, model, cat, price, disc, rating, sold, hue, type, desc });
+const SEED = {
+  cats: [
+    { id: 'models', name: '3D Models', ar: 'المجسمات والنماذج', em: '🧊' }, { id: 'printed', name: '3D Printed Products', ar: 'المنتجات المطبوعة', em: '🖨️' },
+    { id: 'chars', name: '3D Characters', ar: 'الشخصيات', em: '🤖' }, { id: 'interior', name: '3D Interior Design', ar: 'الديكور والتصميم الداخلي', em: '🛋️' },
+    { id: 'acc', name: '3D Accessories', ar: 'الإكسسوارات', em: '💍' }, { id: 'game', name: '3D Gaming Assets', ar: 'عناصر الألعاب', em: '🎮' },
+    { id: 'tpl', name: '3D Templates', ar: 'القوالب الجاهزة', em: '📐' }],
+  products: [
+    P('p1','عقدة النيون الفنية','knot','models',220,0,4.9,310,262,'digital','مجسم تجريدي بانحناءات متداخلة، مناسب للعروض والخلفيات الإبداعية.'),
+    P('p2','مزهرية انسيابية مطبوعة','vase','printed',480,15,4.7,240,190,'physical','مزهرية ديكور بطباعة ثلاثية الأبعاد من خامة PLA صديقة للبيئة.'),
+    P('p3','الروبوت نوڤا','robot','chars',350,0,4.8,420,215,'digital','شخصية روبوت بأجزاء منفصلة جاهزة للتعديل والتحريك.'),
+    P('p4','رائد الفضاء أورا','astronaut','chars',420,20,4.9,180,230,'digital','رائد فضاء بأسلوب كرتوني بسيط للألعاب والإعلانات.'),
+    P('p5','كرسي عصري','chair','interior',180,0,4.5,150,30,'digital','كرسي بتصميم بسيط لمشاهد التصميم الداخلي.'),
+    P('p6','مصباح مكتبي مطبوع','lamp','interior',650,10,4.6,95,45,'physical','قاعدة وغطاء مطبوعان بلمسة عصرية. اللمبة غير مشمولة.'),
+    P('p7','خاتم هندسي','ring','acc',140,0,4.4,510,48,'physical','خاتم خفيف مطبوع بالراتنج بتشطيب ناعم.'),
+    P('p8','سيف البطل','sword','game',160,25,4.7,380,200,'digital','سلاح خيالي منخفض المضلعات جاهز لمحركات الألعاب.'),
+    P('p9','صندوق الكنز','chest','game',130,0,4.6,270,28,'digital','صندوق كنز لألعاب المغامرات.'),
+    P('p10','قالب منزل صغير','house','tpl',260,0,4.3,120,160,'digital','قالب منزل جاهز للتخصيص في مشاريع العرض المعماري.'),
+    P('p11','كريستال سحري','crystal','models',190,30,4.8,205,290,'digital','مجموعة بلورات بحواف حادة وإضاءة جذابة.'),
+    P('p12','ميدالية الكوكب','planet','acc',210,0,4.5,160,330,'physical','قطعة كوكب بحلقات مطبوعة، هدية مميزة لمحبي الفضاء.')],
+  users: [], orders: [], messages: [], cart: [], favs: {}, session: null
+};
+const KEY = 'world3d-v1';
+let db;
+try { db = { ...structuredClone(SEED), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { db = structuredClone(SEED); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch { toast('تعذّر الحفظ: مساحة المتصفح ممتلئة أو محظورة'); return false; } }
+
+const prod = id => db.products.find(p => p.id === id);
+const finalPrice = p => Math.round(p.price * (1 - (p.disc || 0) / 100));
+const user = () => db.users.find(u => u.id === db.session);
+const favs = () => db.favs[db.session || 'guest'] ||= [];
+const meshCache = {};
+const meshOf = p => meshCache[p.id] ||= (p.obj && parseOBJ(p.obj)) || (MODELS[p.model] || MODELS.knot)();
+function toast(t) { const d = document.createElement('div'); d.textContent = t; $('#toast').append(d); setTimeout(() => d.remove(), 2800); }
+
+/* ---------- viewers: one animation loop, only visible canvases ---------- */
+let viewers = [];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.target._v) e.target._v.vis = e.isIntersecting; }));
+function mount(canvas, p, opts = {}) {
+  const v = { canvas, mesh: meshOf(p), ry: .6, rx: .38, zoom: 1, hue: p.hue ?? 250, wire: false, auto: false, dirty: true, vis: true, ...opts };
+  canvas._v = v; viewers.push(v); io.observe(canvas);
+  if (v.drag) {
+    let last = null;
+    canvas.onpointerdown = e => { last = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
+    canvas.onpointermove = e => { if (!last) return; v.ry += (e.clientX - last[0]) * .01; v.rx = Math.max(-1.5, Math.min(1.5, v.rx + (e.clientY - last[1]) * .01)); last = [e.clientX, e.clientY]; v.dirty = true; };
+    canvas.onpointerup = canvas.onpointercancel = () => last = null;
+    canvas.onwheel = e => { e.preventDefault(); v.zoom = Math.max(.5, Math.min(2.2, v.zoom - e.deltaY * .001)); v.dirty = true; };
+  }
+  return v;
+}
+function loop() {
+  for (const v of viewers) {
+    if (!v.vis) continue;
+    if (v.auto && !still) { v.ry += .009; v.dirty = true; }
+    if (v.dirty) { draw(v.canvas, v.mesh, v); v.dirty = false; }
+  }
+  requestAnimationFrame(loop);
+}
+addEventListener('resize', () => viewers.forEach(v => v.dirty = true));
+
+/* ---------- components ---------- */
+const stars = r => `<span class="stars" aria-label="التقييم ${r} من 5">${'★'.repeat(Math.round(r))}${'☆'.repeat(5 - Math.round(r))} <span class="mut">${r || 'جديد'}</span></span>`;
+const priceHTML = p => `<span><span class="price">${money(finalPrice(p))}</span>${p.disc ? `<span class="old">${money(p.price)}</span>` : ''}</span>`;
+const thumb = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}">` : `<canvas data-thumb="${esc(p.id)}" role="img" aria-label="مجسم ${esc(p.name)}"></canvas>`;
+const card = p => `<article class="glass card reveal">
+  <a class="thumb" href="#/product/${esc(p.id)}">${thumb(p)}</a>
+  ${p.disc ? `<span class="tag">-${+p.disc}%</span>` : ''}
+  <button class="fav ${favs().includes(p.id) ? 'on' : ''}" data-fav="${esc(p.id)}" aria-label="المفضلة">♥</button>
+  <h3>${esc(p.name)}</h3><p class="mut">${esc(p.desc.slice(0, 55))}…</p>
+  <div class="row between">${stars(p.rating)}<span class="mut">${p.type === 'digital' ? 'ملف رقمي' : 'منتج مطبوع'}</span></div>
+  ${priceHTML(p)}
+  <div class="row"><a class="btn ghost sm" href="#/product/${esc(p.id)}">عرض التفاصيل</a><button class="btn sm" data-add="${esc(p.id)}">أضف إلى السلة</button></div></article>`;
+const grid = l => l.length ? `<div class="grid">${l.map(card).join('')}</div>` : '<p class="glass mut">لا توجد منتجات مطابقة.</p>';
+const catCards = () => `<div class="grid cats">${db.cats.map((c, i) => `<a class="glass reveal" href="#/products?cat=${esc(c.id)}"><span class="em" style="animation-delay:${-i * .5}s">${esc(c.em)}</span><h3>${esc(c.name)}</h3><p class="mut">${esc(c.ar)} · ${db.products.filter(p => p.cat === c.id).length}</p></a>`).join('')}</div>`;
+const field = (label, name, attrs = '', val = '') => `<label>${label}<input name="${name}" value="${esc(val)}" ${attrs}></label>`;
+
+/* ---------- pages ---------- */
+const pages = {
+  home() {
+    const by = f => [...db.products].sort(f).slice(0, 4);
+    return `<section class="hero"><div>
+      <p class="chip" style="display:inline-block">✦ متجر المنتجات ثلاثية الأبعاد</p>
+      <h1>اكتشف عالم الإبداع<br>بتقنية <span class="grad">3D</span></h1>
+      <p class="mut">مجسمات رقمية وقطع مطبوعة، عاينها من كل زاوية قبل الشراء.</p>
+      <div class="row" style="margin-top:18px"><a class="btn" href="#/products">تسوّق الآن</a><a class="btn ghost" href="#/categories">استكشف التصنيفات</a></div></div>
+      <div class="stage"><div class="ring"></div><div class="ring two"></div><canvas id="hero" aria-label="مجسم ثلاثي الأبعاد متحرك، اسحب لتدويره"></canvas></div></section>
+    <div class="stats">${[[db.products.length, 'منتج متاح'], [db.cats.length, 'تصنيف'], [2, 'صيغ تحميل: OBJ و STL'], [360, 'درجة معاينة تفاعلية']].map(([n, t]) => `<div class="glass reveal"><b data-count="${n}">${n}</b>${t}</div>`).join('')}</div>
+    <h2>الأكثر مبيعًا</h2>${grid(by((a, b) => b.sold - a.sold))}
+    <h2>أحدث المنتجات</h2>${grid(db.products.slice(-4).reverse())}
+    <h2>عروض خاصة</h2>${grid(db.products.filter(p => p.disc).slice(0, 4))}
+    <h2>لماذا 3D World؟</h2><div class="grid">${[['💎', 'جودة عالية', 'مجسمات منظمة وقطع مطبوعة بعناية.'], ['⚡', 'سهولة الشراء', 'سلة ذكية وخطوات طلب واضحة.'], ['🗂️', 'تعدد صيغ الملفات', 'حمّل ملفاتك الرقمية بصيغة OBJ أو STL.']].map(([e, t, d]) => `<div class="glass reveal"><h3>${e} ${t}</h3><p class="mut">${d}</p></div>`).join('')}</div>`;
+  },
+  products(_, q) {
+    const cat = q.get('cat') || '';
+    return `<h2>${q.get('offers') ? 'العروض' : 'المنتجات'}</h2>
+    <div class="row">${[{ id: '', ar: 'الكل' }, ...db.cats].map(c => `<a class="chip ${cat === c.id ? 'on' : ''}" href="#/products?cat=${esc(c.id)}">${esc(c.ar)}</a>`).join('')}</div>
+    <div class="cols" style="margin:16px 0"><label>ترتيب حسب<select id="sort"><option value="sold">الأكثر مبيعًا</option><option value="new">الأحدث</option><option value="low">السعر: الأقل</option><option value="high">السعر: الأعلى</option><option value="rate">التقييم</option></select></label>
+    <label>النوع<select id="type"><option value="">الكل</option><option value="digital">رقمي</option><option value="physical">مطبوع</option></select></label></div><div id="list"></div>`;
+  },
+  offers: () => pages.products(null, new URLSearchParams('offers=1')),
+  categories: () => `<h2>التصنيفات</h2>${catCards()}`,
+  product(id) {
+    const p = prod(id); if (!p) return pages.missing();
+    const c = db.cats.find(c => c.id === p.cat);
+    return `<div class="two"><div><div class="viewer" id="viewer"><canvas id="view3d" aria-label="معاينة تفاعلية، اسحب للتدوير"></canvas></div>
+      <div class="row" style="margin-top:10px">${[['.6,.38', 'منظور'], ['0,0', 'أمامي'], ['1.5708,0', 'جانبي'], ['0,1.5', 'علوي']].map(([a, t]) => `<button class="chip" data-angle="${a}">${t}</button>`).join('')}
+      <button class="chip" id="wire" aria-pressed="false">الهيكل الشبكي</button><button class="chip on" id="auto" aria-pressed="true">دوران تلقائي</button>${p.img ? '<button class="chip" id="photo">الصورة</button>' : ''}</div>
+      <p class="mut">اسحب للتدوير، ولف عجلة الماوس للتقريب.</p></div>
+    <div class="glass"><p class="mut">${esc(c?.ar || '')}</p><h1 style="font-size:2rem">${esc(p.name)}</h1>${stars(p.rating)}<p>${esc(p.desc)}</p>
+      <table>${[['النوع', p.type === 'digital' ? 'ملف رقمي للتحميل' : 'منتج مطبوع يُشحن'], ['الصيغ', p.type === 'digital' ? 'OBJ ، STL' : 'قطعة مطبوعة'], ['عدد الرؤوس', meshOf(p).v.length], ['عدد الأوجه', meshOf(p).f.length]].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>
+      <p style="margin:12px 0">${priceHTML(p)}</p><div class="row"><button class="btn" data-add="${esc(p.id)}">أضف إلى السلة</button><button class="btn ghost" data-fav="${esc(p.id)}">♥ المفضلة</button></div></div></div>
+    <h2>منتجات مشابهة</h2>${grid(db.products.filter(x => x.id !== p.id && (x.cat === p.cat || x.type === p.type)).slice(0, 4))}`;
+  },
+  cart() {
+    const t = totals();
+    if (!db.cart.length) return `<h2>سلة التسوق</h2><div class="glass"><p>سلتك فارغة.</p><a class="btn" href="#/products">ابدأ التسوق</a></div>`;
+    return `<h2>سلة التسوق</h2><div class="glass scroll"><table><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th></th></tr>${db.cart.map(l => { const p = prod(l.id); return `<tr><td><a href="#/product/${esc(p.id)}">${esc(p.name)}</a></td><td>${money(finalPrice(p))}</td>
+      <td>${p.type === 'physical' ? `<button class="chip" data-qty="${esc(p.id)}" data-d="-1" aria-label="إنقاص">−</button> ${l.q} <button class="chip" data-qty="${esc(p.id)}" data-d="1" aria-label="زيادة">+</button>` : '1 (رخصة)'}</td>
+      <td>${money(finalPrice(p) * l.q)}</td><td><button class="btn ghost sm" data-del="${esc(p.id)}">حذف</button></td></tr>`; }).join('')}</table></div>
+    <div class="glass" style="margin-top:16px">${summary(t)}<a class="btn" href="#/checkout">إتمام الطلب</a></div>`;
+  },
+  checkout() {
+    if (!db.cart.length) return pages.cart();
+    if (!user()) return `<h2>إتمام الطلب</h2><p class="note">سجّل الدخول أولًا حتى تتمكن من متابعة طلبك وتحميل ملفاتك.</p>${authForms('checkout')}`;
+    const u = user(), t = totals();
+    return `<h2>إتمام الطلب</h2><p class="note">هذه نسخة تجريبية: لا يتم تحصيل أي مبلغ ولا تُطلب بيانات بطاقة.</p>
+    <form id="order" class="glass" style="margin-top:14px" novalidate><div class="cols">${field('الاسم', 'name', 'required', u.name)}${field('البريد الإلكتروني', 'email', 'type="email" required', u.email)}${field('رقم الهاتف', 'phone', 'type="tel" required', u.phone)}</div>
+    ${t.ship ? field('عنوان التوصيل', 'address', 'required', u.address) : ''}
+    <label>وسيلة الدفع<select name="pay">${t.ship && !db.cart.some(l => prod(l.id).type === 'digital') ? '<option>الدفع عند الاستلام</option>' : ''}<option>بطاقة بنكية (تجريبي)</option><option>محفظة إلكترونية (تجريبي)</option></select></label>
+    <h3>مراجعة الطلب</h3>${db.cart.map(l => `<div class="row between"><span>${esc(prod(l.id).name)} × ${l.q}</span><span>${money(finalPrice(prod(l.id)) * l.q)}</span></div>`).join('')}${summary(t)}
+    <p class="err" role="alert"></p><button class="btn">تأكيد الشراء</button></form>`;
+  },
+  account(_, q) {
+    const u = user();
+    if (!u) return `<h2>حسابي</h2>${authForms('account')}`;
+    const tab = q.get('tab') || 'orders';
+    const mine = db.orders.filter(o => o.user === u.id).reverse();
+    const files = [...new Set(mine.filter(o => o.status > 0 || o.pay !== 'الدفع عند الاستلام').flatMap(o => o.items.filter(i => i.type === 'digital').map(i => i.id)))];
+    const body = {
+      orders: () => mine.length ? mine.map(o => `<div class="glass" style="margin-bottom:12px"><div class="row between"><b>طلب #${esc(o.id)}</b><span>${new Date(o.date).toLocaleDateString('ar-EG')} · ${money(o.total)}</span></div><p class="mut">${o.items.map(i => esc(i.name) + ' × ' + i.q).join('، ')}</p>
+        ${o.shipping ? `<div class="steps">${STATUS.map((s, i) => `<span class="${i <= o.status ? 'on' : ''}">${s}</span>`).join('')}</div>` : '<p>✅ ملفات رقمية متاحة في التحميلات</p>'}</div>`).join('') : '<p class="glass">لا توجد طلبات بعد.</p>',
+      favs: () => grid(favs().map(prod).filter(Boolean)),
+      files: () => files.length ? files.map(id => { const p = prod(id); return p ? `<div class="glass row between" style="margin-bottom:10px"><b>${esc(p.name)}</b><span class="row"><button class="btn sm" data-dl="${esc(id)}" data-fmt="obj">تحميل OBJ</button><button class="btn ghost sm" data-dl="${esc(id)}" data-fmt="stl">تحميل STL</button></span></div>` : ''; }).join('') : '<p class="glass">لا توجد ملفات مشتراة.</p>',
+      profile: () => `<form id="profile" class="glass">${field('الاسم', 'name', 'required', u.name)}${field('الهاتف', 'phone', 'type="tel"', u.phone)}${field('العنوان', 'address', '', u.address)}<button class="btn">حفظ التعديلات</button></form>`
+    };
+    return `<h2>أهلًا، ${esc(u.name)}</h2><div class="row">${[['orders', 'طلباتي'], ['favs', 'المفضلة'], ['files', 'التحميلات'], ['profile', 'بياناتي']].map(([k, t]) => `<a class="chip ${tab === k ? 'on' : ''}" href="#/account?tab=${k}">${t}</a>`).join('')}<button class="chip" id="logout">تسجيل الخروج</button></div><div style="margin-top:18px">${(body[tab] || body.orders)()}</div>`;
+  },
+  admin(_, q) {
+    const tab = q.get('tab') || 'stats';
+    const revenue = db.orders.reduce((s, o) => s + o.total, 0);
+    const body = {
+      stats: () => {
+        const sales = db.cats.map(c => [c.ar, db.products.filter(p => p.cat === c.id).reduce((s, p) => s + p.sold, 0)]), max = Math.max(1, ...sales.map(s => s[1]));
+        return `<div class="stats">${[['إجمالي المبيعات', money(revenue)], ['صافي تقديري (40%)', money(revenue * .4)], ['الطلبات', db.orders.length], ['العملاء', db.users.length]].map(([t, n]) => `<div class="glass"><b>${n}</b>${t}</div>`).join('')}</div>
+        <div class="glass" style="margin-top:16px"><h3>الوحدات المباعة حسب التصنيف (تشمل بيانات تجريبية)</h3><div class="chart">${sales.map(([n, v]) => `<div><span>${v}</span><i style="height:${v / max * 70}%"></i><span>${esc(n)}</span></div>`).join('')}</div></div>`;
+      },
+      products: () => {
+        const e = prod(q.get('edit')) || {};
+        const opts = (list, val) => list.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(t)}</option>`).join('');
+        return `<form id="pform" class="glass"><h3>${e.id ? 'تعديل المنتج' : 'إضافة منتج جديد'}</h3><input type="hidden" name="pid" value="${esc(e.id || '')}">
+        <div class="cols">${field('اسم المنتج', 'name', 'required maxlength="60"', e.name)}${field('السعر (ج.م)', 'price', 'type="number" min="1" required', e.price)}${field('الخصم %', 'disc', 'type="number" min="0" max="90"', e.disc || 0)}
+        <label>التصنيف<select name="cat">${opts(db.cats.map(c => [c.id, c.ar]), e.cat)}</select></label><label>النوع<select name="type">${opts([['digital', 'رقمي'], ['physical', 'مطبوع']], e.type)}</select></label><label>الشكل الافتراضي<select name="model">${opts(Object.keys(MODELS).map(k => [k, k]), e.model)}</select></label>
+        <label>صورة المنتج<input type="file" name="img" accept="image/*"></label><label>ملف المجسم (OBJ حتى 300KB)<input type="file" name="obj" accept=".obj"></label></div>
+        <label>الوصف<textarea name="desc" required rows="2" maxlength="400">${esc(e.desc)}</textarea></label><p class="err" role="alert"></p><div class="row"><button class="btn">حفظ المنتج</button>${e.id ? '<a class="btn ghost" href="#/admin?tab=products">إلغاء</a>' : ''}</div></form>
+        <div class="glass scroll" style="margin-top:16px"><table>${db.products.map(p => `<tr><td>${esc(p.name)}</td><td>${money(finalPrice(p))}</td><td><a class="btn ghost sm" href="#/admin?tab=products&edit=${esc(p.id)}">تعديل</a> <button class="btn ghost sm" data-rm="${esc(p.id)}">حذف</button></td></tr>`).join('')}</table></div>`;
+      },
+      cats: () => `<form id="cform" class="glass"><div class="cols">${field('الاسم بالإنجليزية', 'name', 'required')}${field('الاسم بالعربية', 'ar', 'required')}${field('رمز', 'em', 'maxlength="4"', '📦')}</div><button class="btn">إضافة تصنيف</button></form>
+        <div class="glass" style="margin-top:16px"><table>${db.cats.map(c => `<tr><td>${esc(c.em)} ${esc(c.ar)}</td><td><button class="btn ghost sm" data-rmcat="${esc(c.id)}">حذف</button></td></tr>`).join('')}</table></div>`,
+      orders: () => db.orders.length ? `<div class="glass scroll"><table><tr><th>الطلب</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th></tr>${db.orders.map(o => `<tr><td>#${esc(o.id)}</td><td>${esc(o.name)}<br><span class="mut">${esc(o.phone)}</span></td><td>${money(o.total)}</td><td>${o.shipping ? `<select data-status="${esc(o.id)}" aria-label="حالة الطلب">${STATUS.map((s, i) => `<option value="${i}" ${i === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select>` : 'رقمي'}</td></tr>`).join('')}</table></div>` : '<p class="glass">لا توجد طلبات.</p>',
+      users: () => `<div class="glass scroll"><table><tr><th>الاسم</th><th>البريد</th><th></th></tr>${db.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td><button class="btn ghost sm" data-rmuser="${esc(u.id)}">حذف</button></td></tr>`).join('') || '<tr><td>لا يوجد عملاء.</td></tr>'}</table></div>
+        ${db.messages.length ? `<h3 style="margin-top:20px">رسائل التواصل</h3>${db.messages.map(m => `<div class="glass"><b>${esc(m.name)}</b> <span class="mut">${esc(m.email)}</span><p>${esc(m.msg)}</p></div>`).join('')}` : ''}`
+    };
+    return `<h2>لوحة تحكم المسؤول</h2><p class="note">لوحة تجريبية مفتوحة بلا حماية: الحماية الحقيقية تحتاج خادمًا يتحقق من صلاحية المسؤول.</p><div class="row" style="margin:14px 0">${[['stats', 'الإحصائيات'], ['products', 'المنتجات'], ['cats', 'التصنيفات'], ['orders', 'الطلبات'], ['users', 'العملاء']].map(([k, t]) => `<a class="chip ${tab === k ? 'on' : ''}" href="#/admin?tab=${k}">${t}</a>`).join('')}</div>${(body[tab] || body.stats)()}`;
+  },
+  about: () => `<h2>من نحن</h2><div class="glass"><p>3D World منصة لكل المهتمين بالتصميم والطباعة والنماذج ثلاثية الأبعاد: مصممين محترفين، وهواة، وأصحاب مشاريع.</p><p class="mut">هدفنا تجربة تسوق تجمع بين سهولة الاستخدام وجمال التصميم وقوة التكنولوجيا.</p></div>`,
+  contact: () => `<h2>تواصل معنا</h2><form id="contact" class="glass" novalidate><div class="cols">${field('الاسم', 'name', 'required')}${field('البريد الإلكتروني', 'email', 'type="email" required')}</div><label>رسالتك<textarea name="msg" rows="4" required></textarea></label><p class="err" role="alert"></p><button class="btn">إرسال</button></form>`,
+  missing: () => '<h2>الصفحة غير موجودة</h2><a class="btn" href="#/">العودة للرئيسية</a>'
+};
+const STATUS = ['تم الاستلام', 'قيد الطباعة', 'تم الشحن', 'تم التوصيل'];
+function totals() {
+  db.cart = db.cart.filter(l => prod(l.id));
+  const sub = db.cart.reduce((s, l) => s + finalPrice(prod(l.id)) * l.q, 0);
+  const ship = db.cart.some(l => prod(l.id).type === 'physical') ? 60 : 0;
+  return { sub, ship, total: sub + ship };
+}
+const summary = t => `<div class="row between"><span>المجموع</span><span>${money(t.sub)}</span></div><div class="row between"><span>الشحن</span><span>${t.ship ? money(t.ship) : 'مجاني'}</span></div><div class="row between" style="margin-bottom:12px"><b>الإجمالي</b><b class="price">${money(t.total)}</b></div>`;
+const authForms = next => `<div class="two" data-next="${next}"><form id="login" class="glass" novalidate><h3>تسجيل الدخول</h3>${field('البريد الإلكتروني', 'email', 'type="email" required autocomplete="email"')}${field('كلمة المرور', 'password', 'type="password" required autocomplete="current-password"')}<p class="err" role="alert"></p><button class="btn">دخول</button></form>
+<form id="register" class="glass" novalidate><h3>حساب جديد</h3>${field('الاسم', 'name', 'required')}${field('البريد الإلكتروني', 'email', 'type="email" required')}${field('كلمة المرور (8 أحرف على الأقل)', 'password', 'type="password" required minlength="8" autocomplete="new-password"')}<p class="err" role="alert"></p><button class="btn">إنشاء الحساب</button><p class="mut">نسخة تجريبية: لا تستخدم كلمة مرور حقيقية.</p></form></div>`;
+
+/* ---------- router & effects ---------- */
+const reveal = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); setTimeout(() => e.target.classList.remove('reveal', 'in'), 800); } }), { threshold: .08 });
+function enhance() {
+  $$('canvas[data-thumb]').filter(c => !c._v).forEach(c => {
+    const v = mount(c, prod(c.dataset.thumb)), cardEl = c.closest('.card');
+    cardEl.onpointerenter = () => v.auto = true; cardEl.onpointerleave = () => v.auto = false;
+  });
+  $$('.reveal').forEach(el => reveal.observe(el));
+  if (!still) $$('[data-count]').forEach(el => {
+    const n = +el.dataset.count, t0 = performance.now(); delete el.dataset.count;
+    const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / 1200)); el.textContent = Math.round(n * k); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function badge() {
+  $('#count').textContent = db.cart.reduce((s, l) => s + l.q, 0);
+}
+function listProducts(q) {
+  const s = $('#sort').value, t = $('#type').value, cat = q.get('cat'), term = (q.get('q') || '').trim().toLowerCase();
+  const order = { sold: (a, b) => b.sold - a.sold, new: (a, b) => db.products.indexOf(b) - db.products.indexOf(a), low: (a, b) => finalPrice(a) - finalPrice(b), high: (a, b) => finalPrice(b) - finalPrice(a), rate: (a, b) => b.rating - a.rating }[s];
+  const l = db.products.filter(p => (!cat || p.cat === cat) && (!t || p.type === t) && (!q.get('offers') || p.disc) && (!term || (p.name + ' ' + p.desc + ' ' + (db.cats.find(c => c.id === p.cat)?.name || '')).toLowerCase().includes(term))).sort(order);
+  viewers = viewers.filter(v => !$('#list').contains(v.canvas));
+  $('#list').innerHTML = grid(l); enhance();
+}
+let shownPath = null;
+function render() {
+  const [path, query] = (location.hash.slice(2) || '').split('?'), [name = '', id] = path.split('/'), q = new URLSearchParams(query);
+  const page = name || 'home';
+  viewers = []; io.disconnect(); reveal.disconnect();
+  const old = $('main'), main = document.createElement('main'); main.className = 'wrap';
+  main.innerHTML = (Object.hasOwn(pages, page) ? pages[page] : pages.missing)(id, q);
+  old.replaceWith(main);
+  $$('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page));
+  $('nav').classList.remove('open');
+  if (page === 'products' || page === 'offers') {
+    const lq = page === 'offers' ? new URLSearchParams('offers=1') : q;
+    $('#sort').onchange = $('#type').onchange = () => listProducts(lq); listProducts(lq);
+  }
+  if (page === 'home') mount($('#hero'), { id: 'hero', model: 'knot', hue: 250 }, { auto: true, drag: true, zoom: 1.05 });
+  if (page === 'product' && prod(id)) {
+    const p = prod(id), v = mount($('#view3d'), p, { auto: true, drag: true });
+    const setAuto = on => { v.auto = on; $('#auto').classList.toggle('on', on); $('#auto').setAttribute('aria-pressed', on); };
+    $('#auto').onclick = () => setAuto(!v.auto);
+    $('#wire').onclick = e => { v.wire = !v.wire; v.dirty = true; e.target.classList.toggle('on', v.wire); e.target.setAttribute('aria-pressed', v.wire); };
+    $$('[data-angle]').forEach(b => b.onclick = () => { [v.ry, v.rx] = b.dataset.angle.split(',').map(Number); v.dirty = true; setAuto(false); $('#viewer img')?.remove(); $('#view3d').hidden = false; });
+    if (p.img) $('#photo').onclick = () => { if ($('#viewer img')) return; const i = new Image(); i.src = p.img; i.alt = p.name; $('#view3d').hidden = true; $('#viewer').append(i); };
+  }
+  enhance(); badge();
+  if (shownPath !== path) scrollTo({ top: 0, behavior: 'instant' });
+  shownPath = path;
+}
+
+/* ---------- actions ---------- */
+function addToCart(id, from) {
+  const p = prod(id), line = db.cart.find(l => l.id === id);
+  if (line) { if (p.type === 'digital') return toast('هذا الملف موجود في السلة بالفعل'); line.q = Math.min(20, line.q + 1); }
+  else db.cart.push({ id, q: 1 });
+  save(); badge(); toast('تمت الإضافة: ' + p.name);
+  const cart = $('#cartlink'); cart.classList.remove('bump'); void cart.offsetWidth; cart.classList.add('bump');
+  const src = from.closest('.card')?.querySelector('canvas,img') || $('#view3d');
+  if (!src || still) return;
+  const a = src.getBoundingClientRect(), b = cart.getBoundingClientRect();
+  const f = new Image(); f.className = 'fly'; f.alt = ''; f.src = src.tagName === 'IMG' ? src.src : src.toDataURL();
+  f.style.left = a.left + a.width / 2 - 40 + 'px'; f.style.top = a.top + a.height / 2 - 30 + 'px'; document.body.append(f);
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = `translate(${b.left - a.left - a.width / 2 + 20}px,${b.top - a.top - a.height / 2}px) scale(.15)`; f.style.opacity = .2; }));
+  setTimeout(() => f.remove(), 850);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,a'); if (!b) return;
+  const d = b.dataset;
+  if (d.add) addToCart(d.add, b);
+  if (d.fav) { const f = favs(), i = f.indexOf(d.fav); i < 0 ? f.push(d.fav) : f.splice(i, 1); save(); $$(`.fav[data-fav="${d.fav}"]`).forEach(x => x.classList.toggle('on', i < 0)); toast(i < 0 ? 'أضيف إلى المفضلة' : 'أزيل من المفضلة'); }
+  if (d.qty) { const l = db.cart.find(l => l.id === d.qty); l.q = Math.max(1, Math.min(20, l.q + +d.d)); save(); render(); }
+  if (d.del) { db.cart = db.cart.filter(l => l.id !== d.del); save(); render(); }
+  if (d.dl) {
+    const p = prod(d.dl), text = d.fmt === 'obj' ? toOBJ(meshOf(p)) : toSTL(meshOf(p));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text])); a.download = p.id + '.' + d.fmt; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  if (b.id === 'logout') { db.session = null; save(); render(); }
+  if (b.id === 'burger') $('nav').classList.toggle('open');
+  if (d.rm && confirm('حذف هذا المنتج؟')) { db.products = db.products.filter(p => p.id !== d.rm); db.cart = db.cart.filter(l => l.id !== d.rm); save(); render(); }
+  if (d.rmcat) { if (db.products.some(p => p.cat === d.rmcat)) return toast('لا يمكن حذف تصنيف به منتجات'); if (confirm('حذف التصنيف؟')) { db.cats = db.cats.filter(c => c.id !== d.rmcat); save(); render(); } }
+  if (d.rmuser && confirm('حذف حساب العميل؟')) { db.users = db.users.filter(u => u.id !== d.rmuser); if (db.session === d.rmuser) db.session = null; save(); render(); }
+});
+document.addEventListener('change', e => { const id = e.target.dataset.status; if (id) { db.orders.find(o => o.id === id).status = +e.target.value; save(); toast('تم تحديث حالة الطلب'); } });
+
+async function hash(text) {
+  if (crypto.subtle) return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  let h = 5381; for (const c of text) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return 'f' + h;
+}
+const readImage = file => new Promise((ok, no) => {
+  const i = new Image(), url = URL.createObjectURL(file);
+  i.onload = () => { const s = Math.min(1, 600 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * s; c.height = i.height * s; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/webp', .8)); };
+  i.onerror = no; i.src = url;
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, data = Object.fromEntries(new FormData(f)), err = $('.err', f);
+  const fail = t => { if (err) err.textContent = t; };
+  for (const k in data) if (typeof data[k] === 'string' && k !== 'password') data[k] = data[k].trim();
+  if (f.id === 'searchform') { location.hash = '#/products?q=' + encodeURIComponent(data.q); return; }
+  const missing = $$('[required]', f).find(el => !el.value.trim());
+  if (missing) { missing.focus(); return fail('من فضلك أكمل جميع الحقول المطلوبة'); }
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return fail('البريد الإلكتروني غير صحيح');
+  if (f.id === 'register' || f.id === 'login') {
+    const email = data.email.toLowerCase(), found = db.users.find(u => u.email === email);
+    if (f.id === 'register') {
+      if (data.password.length < 8) return fail('كلمة المرور 8 أحرف على الأقل');
+      if (found) return fail('هذا البريد مسجل بالفعل');
+      const salt = uid(), u = { id: uid(), name: data.name, email, salt, pass: await hash(salt + data.password), phone: '', address: '' };
+      db.users.push(u); db.session = u.id;
+    } else {
+      if (!found || found.pass !== await hash(found.salt + data.password)) return fail('البريد أو كلمة المرور غير صحيحة');
+      db.session = found.id;
+    }
+    const guest = db.favs.guest || []; db.favs[db.session] = [...new Set([...(db.favs[db.session] || []), ...guest])]; delete db.favs.guest;
+    save(); render(); toast('أهلًا بك 👋');
+  }
+  if (f.id === 'profile') { Object.assign(user(), { name: data.name, phone: data.phone, address: data.address }); save(); toast('تم الحفظ'); render(); }
+  if (f.id === 'contact') { db.messages.push({ name: data.name, email: data.email, msg: data.msg }); if (save()) { f.reset(); fail(''); toast('تم حفظ رسالتك (نسخة تجريبية)'); } }
+  if (f.id === 'order') {
+    if (!/^\+?[\d\s-]{8,16}$/.test(data.phone)) return fail('رقم الهاتف غير صحيح');
+    const t = totals();
+    const items = db.cart.map(l => { const p = prod(l.id); p.sold += l.q; return { id: p.id, name: p.name, type: p.type, q: l.q, price: finalPrice(p) }; });
+    db.orders.push({ id: uid().slice(-6).toUpperCase(), user: db.session, date: Date.now(), name: data.name, phone: data.phone, email: data.email, address: data.address || '', pay: data.pay, items, total: t.total, shipping: !!t.ship, status: 0 });
+    db.cart = []; save(); location.hash = '#/account?tab=orders'; toast('تم تأكيد طلبك 🎉'); confetti();
+  }
+  if (f.id === 'cform') { db.cats.push({ id: uid(), name: data.name, ar: data.ar, em: data.em || '📦' }); save(); render(); }
+  if (f.id === 'pform') {
+    const price = +data.price, disc = +data.disc || 0;
+    if (!(price > 0) || disc < 0 || disc > 90) return fail('راجع السعر والخصم (0 – 90%)');
+    const old = prod(data.pid), p = { ...(old || { id: uid(), rating: 0, sold: 0, hue: Math.floor(Math.random() * 360) }), name: data.name, price, disc, cat: data.cat, type: data.type, model: data.model, desc: data.desc };
+    if (data.obj?.size) { if (data.obj.size > 300000) return fail('ملف OBJ أكبر من 300KB'); const text = await data.obj.text(); if (!parseOBJ(text)) return fail('ملف OBJ غير صالح أو معقد جدًا'); p.obj = text; }
+    if (data.img?.size) { try { p.img = await readImage(data.img); } catch { return fail('تعذّرت قراءة الصورة'); } }
+    const before = db.products.slice();
+    old ? db.products[db.products.indexOf(old)] = p : db.products.push(p);
+    delete meshCache[p.id];
+    if (!save()) { db.products = before; return fail('لم يتم الحفظ'); }
+    location.hash = '#/admin?tab=products&t=' + uid(); toast('تم حفظ المنتج');
+  }
+});
+function confetti() {
+  if (still) return;
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('i');
+    c.style.cssText = `position:fixed;top:-10px;left:${Math.random() * 100}%;width:8px;height:14px;z-index:99;pointer-events:none;background:hsl(${Math.random() * 360} 90% 65%)`;
+    document.body.append(c);
+    c.animate([{ transform: 'none' }, { transform: `translate(${Math.random() * 160 - 80}px,105vh) rotate(${Math.random() * 900}deg)` }], { duration: 1600 + Math.random() * 1600, easing: 'ease-in' }).onfinish = () => c.remove();
+  }
+}
+/* card tilt */
+if (!still && matchMedia('(hover:hover)').matches) {
+  document.addEventListener('pointermove', e => {
+    const c = e.target.closest?.('.card'); if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.transform = `perspective(800px) rotateX(${-((e.clientY - r.top) / r.height - .5) * 7}deg) rotateY(${((e.clientX - r.left) / r.width - .5) * 7}deg)`;
+  });
+  document.addEventListener('pointerout', e => { const c = e.target.closest?.('.card'); if (c && !c.contains(e.relatedTarget)) c.style.transform = ''; });
+}
+/* starfield */
+(() => {
+  const c = $('#bg'), g = c.getContext('2d');
+  const dots = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() * .8 + .2 }));
+  const tick = () => {
+    if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
+    g.clearRect(0, 0, c.width, c.height);
+    for (const d of dots) { d.y -= d.z * .0004; if (d.y < 0) d.y = 1; g.fillStyle = `rgba(150,200,255,${d.z * .6})`; g.fillRect(d.x * c.width, d.y * c.height, d.z * 2.4, d.z * 2.4); }
+    if (!still) requestAnimationFrame(tick);
+  };
+  tick();
+})();
+addEventListener('hashchange', render);
+render(); loop();
+</script>
+</body>
+</html>
